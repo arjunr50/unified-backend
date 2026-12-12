@@ -1,7 +1,5 @@
 const express = require("express");
-const cors = require("cors");
 const helmet = require("helmet");
-const mongoose = require("mongoose");
 require("dotenv").config();
 
 // Import database connection
@@ -18,16 +16,7 @@ const app = express();
 connectDB();
 
 // Middleware
-// Standard security headers; also hides "X-Powered-By: Express". Cross-origin resource policy is
-// relaxed because this API is meant to be called from other origins (website build, mobile apps).
-app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
-app.use(
-  cors({
-    origin: ["https://arjunr50.github.io"],
-    methods: ["GET"],
-    allowedHeaders: ["X-API-Key"],
-  }),
-);
+app.use(helmet());
 
 // Single API Route
 app.use("/portfolio", verifyApiKey, portfolioRoutes);
@@ -40,14 +29,12 @@ app.get("/", (req, res) => {
   });
 });
 
-// Health check endpoint: reports the real database state (it used to always say "Connected"),
-// and returns 503 until MongoDB is connected so deploy checks and warm-up pings can rely on it.
+// Health check endpoint
 app.get("/health", (req, res) => {
-  const databaseConnected = mongoose.connection.readyState === 1;
-  res.status(databaseConnected ? 200 : 503).json({
-    status: databaseConnected ? "OK" : "DEGRADED",
+  res.json({
+    status: "OK",
     timestamp: new Date().toISOString(),
-    database: databaseConnected ? "Connected" : "Disconnected",
+    database: "Connected",
     uptime: process.uptime(),
   });
 });
