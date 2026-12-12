@@ -1,0 +1,14 @@
+# Secrets: never commit
+.env
+.env.*
+
+# Dependencies
+node_modules/
+
+# Runtime logs
+logs/*.log
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
